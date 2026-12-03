@@ -11,8 +11,8 @@ import (
 	"strings"
 
 	"github.com/d1ngd0/assistant/api"
-	"github.com/d1ngd0/assistant/ollama"
 	"github.com/d1ngd0/assistant/state"
+	"github.com/d1ngd0/assistant/state/ollama"
 	"github.com/d1ngd0/assistant/ui"
 	"github.com/spf13/viper"
 )
