@@ -2,6 +2,7 @@ package ui
 
 import (
 	"net/http"
+	"uuid"
 
 	"github.com/d1ngd0/assistant/state"
 )
@@ -18,7 +19,8 @@ func ServePrompt(models *state.ModelRegistery, sessions *state.Sessions) http.Ha
 			return
 		}
 
-		err = model.Send(req.Context(), session.Push(state.StringMsg(input)), session.Sync)
+		session.Push(state.StringMsg(input))
+		err = model.Send(req.Context(), session.Messages(), true, session.Sync(uuid.New().String()))
 		if err != nil {
 			R500(w, req, err)
 			return

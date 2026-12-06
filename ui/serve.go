@@ -37,6 +37,7 @@ func LoadRoutes(mux *http.ServeMux, models *state.ModelRegistery, sessions *stat
 				http.MethodPost),
 			"/prompt"))
 
+	mux.Handle("/session/{session}/context/{index}", WithMethod(ServeContextMessage(sessions), http.MethodGet))
 	mux.Handle("/session/{session}/context", WithMethod(ServeContext(sessions), http.MethodGet))
 	mux.Handle("/session/{session}", WithMethod(DeleteSessionHandler(sessions), http.MethodDelete))
 	mux.Handle("/session", WithMethod(ExplicitPath(AddSessionHandler(sessions), "/session"), http.MethodPost))
@@ -84,7 +85,7 @@ func R404(w http.ResponseWriter, r *http.Request) {
 func R400(w http.ResponseWriter, msg string) {
 	// TODO: Make this pretty
 	w.WriteHeader(http.StatusBadRequest)
-	w.Write([]byte(msg))
+	_, _ = w.Write([]byte(msg))
 }
 
 // R500 returns the 500 level error

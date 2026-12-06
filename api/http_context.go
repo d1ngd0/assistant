@@ -77,7 +77,7 @@ func ContextAppendHandler(sessions *state.Sessions) http.Handler {
 			return
 		}
 
-		_ = session.Push(state.StringMsg(body.Message))
+		session.Push(state.StringMsg(body.Message))
 		rw.WriteHeader(http.StatusCreated)
 	})
 }

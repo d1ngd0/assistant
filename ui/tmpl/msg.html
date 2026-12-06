@@ -1,5 +1,3 @@
-<div hx-swap-oob="beforeend:#dialog">
-  <div class="text-start border rounded-1 {{ if eq .Role "assistant" }}bg-light border-info{{ else }}border-success{{ end }}">
-    {{ .Content | md2html }}
-  </div>
+<div hx-swap-oob="innerHTML" id="msg_{{ .Index }}">
+  {{ .Msg.Content | md2html }}
 </div>

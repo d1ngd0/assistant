@@ -120,7 +120,7 @@ func (oi OutputItem) ToMessage() (bool, state.Message) {
 }
 
 // Send implements [state.Model].
-func (m *Model) Send(ctx context.Context, msgs []state.Message, sync state.ResponseSync) error {
+func (m *Model) Send(ctx context.Context, msgs []state.Message, stream bool, sync state.ResponseSync) error {
 	var request = Request{
 		Model: m.model,
 		Input: MsgToEasyInputMsgs(msgs),

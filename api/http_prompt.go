@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"uuid"
 
 	"github.com/d1ngd0/assistant/state"
 )
@@ -66,7 +67,8 @@ func PromptHandler(sessions *state.Sessions, models *state.ModelRegistery) http.
 			return
 		}
 
-		err = model.Send(req.Context(), session.Push(state.StringMsg(prompt.Message)), session.Sync)
+		session.Push(state.StringMsg(prompt.Message))
+		err = model.Send(req.Context(), session.Messages(), false, session.Sync(uuid.New().String()))
 		if err != nil {
 			R500(w, err)
 			return

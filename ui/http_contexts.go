@@ -22,12 +22,23 @@ func ServeContext(sessions *state.Sessions) http.Handler {
 	})
 }
 
+type msgCtx struct {
+	Session string
+	Index   int
+	Msg     *state.Msg
+}
+
 func HandleWSContexts(session *state.Session) websocket.Handler {
+
 	return func(ws *websocket.Conn) {
 		var index int
 		for {
 			for msg, x := range session.Contexts(index) {
-				SendWS(ws, "msg.html", msg)
+				SendWS(ws, "new_msg.html", msgCtx{
+					Session: session.Name,
+					Index:   x,
+					Msg:     msg,
+				})
 				index = x + 1
 			}
 

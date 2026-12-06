@@ -43,7 +43,7 @@ func NewOllamaModel(client *http.Client, config Config) (*Model, error) {
 }
 
 // Send implements [state.Model].
-func (o *Model) Send(ctx context.Context, msgs []state.Message, sync state.ResponseSync) error {
+func (o *Model) Send(ctx context.Context, msgs []state.Message, stream bool, sync state.ResponseSync) error {
 	var messages []api.Message
 	for x := range msgs {
 		messages = append(messages, api.Message{
@@ -56,10 +56,10 @@ func (o *Model) Send(ctx context.Context, msgs []state.Message, sync state.Respo
 	return o.client.Chat(ctx, &api.ChatRequest{
 		Model:    o.model,
 		Messages: messages,
-		Stream:   new(false),
+		Stream:   new(stream),
 		Think:    &api.ThinkValue{Value: o.think},
 	}, func(resp api.ChatResponse) error {
-		return sync(Message{resp.Message})
+		return sync(Message{resp.Message}, resp.Done)
 	})
 }
 

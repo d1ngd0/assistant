@@ -14,6 +14,19 @@ type Msg struct {
 	thought string
 }
 
+func MessageToMsg(msg Message) Msg {
+	switch msg := msg.(type) {
+	case *Msg:
+		return *msg
+	default:
+		return Msg{
+			role:    msg.Role(),
+			content: msg.Content(),
+			thought: msg.Thought(),
+		}
+	}
+}
+
 func StringMsg(msg string) *Msg {
 	return &Msg{
 		role:    RoleUser,
@@ -47,6 +60,7 @@ func (s *Msg) Thought() string {
 
 var _ Message = (*Msg)(nil)
 
-func NoOpModel(ctx context.Context, msgs []Message, sync ResponseSync) error {
-	return sync(StringMsg("This is a no op model"))
+// NoOpModel is a model that just returns with the fact that it is a no op model.
+func NoOpModel(ctx context.Context, msgs []Message, stream bool, sync ResponseSync) error {
+	return sync(StringMsg("This is a no op model"), true)
 }

@@ -1,0 +1,10 @@
+<div hx-swap-oob="beforeend:#dialog" >
+  <div
+    hx-ext="ws"
+    ws-connect="/session/{{ .Session }}/context/{{ .Index }}"
+    id="msg_{{ .Index }}"
+    class="text-start border rounded-1 {{ if eq .Msg.Role "assistant" }}bg-light border-info{{ else }}border-success{{ end }}"
+  >
+    {{ .Msg.Content | md2html }}
+  </div>
+</div>
