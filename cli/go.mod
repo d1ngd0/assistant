@@ -8,6 +8,7 @@ require (
 )
 
 require (
+	github.com/d1ngd0/assistant v0.0.0-20261019012805-c14c1dd42a1b // indirect
 	github.com/fsnotify/fsnotify v1.9.0 // indirect
 	github.com/go-viper/mapstructure/v2 v2.4.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect

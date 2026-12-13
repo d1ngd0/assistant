@@ -1,4 +1,6 @@
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
+github.com/d1ngd0/assistant v0.0.0-20261019012805-c14c1dd42a1b h1:oUnHcZ7o1tWyp2l6LGfS5pAj2SQGOUoZG7bWOqRZwpc=
+github.com/d1ngd0/assistant v0.0.0-20261019012805-c14c1dd42a1b/go.mod h1:RBNsxGKTGNR/9DCw8cfTqfpq6jYN/GPDvnINnjftPxQ=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/frankban/quicktest v1.14.6 h1:7Xjx+VpznH+oBnejlPUj8oUpdxnVs4f8XU8WnHkI4W8=
