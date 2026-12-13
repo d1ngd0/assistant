@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/d1ngd0/assistant/state"
+	v1 "github.com/d1ngd0/assistant/types/v1"
 	"golang.org/x/net/websocket"
 )
 
@@ -25,7 +26,7 @@ func ServeContext(sessions *state.Sessions) http.Handler {
 type msgCtx struct {
 	Session string
 	Index   int
-	Msg     *state.Msg
+	Msg     *v1.Message
 }
 
 func HandleWSContexts(session *state.Session) websocket.Handler {

@@ -11,6 +11,7 @@ import (
 	"reflect"
 
 	"github.com/d1ngd0/assistant/state"
+	v1 "github.com/d1ngd0/assistant/types/v1"
 	"github.com/spf13/viper"
 )
 
@@ -120,7 +121,7 @@ func (oi OutputItem) ToMessage() (bool, state.Message) {
 }
 
 // Send implements [state.Model].
-func (m *Model) Send(ctx context.Context, msgs []state.Message, stream bool, sync state.ResponseSync) error {
+func (m *Model) Send(ctx context.Context, msgs []v1.Message, stream bool, sync state.ResponseSync) error {
 	var request = Request{
 		Model: m.model,
 		Input: MsgToEasyInputMsgs(msgs),
@@ -171,21 +172,21 @@ func (m *Model) do[T any](uri string, method string, body any) (*T, error) {
 
 // MsgToEasyInputMsgs takes in a [state.Message] slice and returns an
 // EasyInputMessage slice
-func MsgToEasyInputMsgs(msgs []state.Message) []EasyInputMessage {
+func MsgToEasyInputMsgs(msgs []v1.Message) []EasyInputMessage {
 	var context []EasyInputMessage
 	for _, msg := range msgs {
-		if thought := msg.Thought(); thought != "" {
+		if thought := msg.Thought; thought != "" {
 			context = append(context, EasyInputMessage{
 				Content: thought,
-				Role:    msg.Role(),
+				Role:    msg.Role,
 				Phase:   PhaseCommentary,
 				Type:    MessageType,
 			})
 		}
 
 		context = append(context, EasyInputMessage{
-			Content: msg.Content(),
-			Role:    msg.Role(),
+			Content: msg.Content,
+			Role:    msg.Role,
 			Phase:   PhaseFinalAnswer,
 			Type:    MessageType,
 		})

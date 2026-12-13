@@ -1,18 +1,13 @@
 package api
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"io"
 	"net/http"
 
 	"github.com/d1ngd0/assistant/state"
+	v1 "github.com/d1ngd0/assistant/types/v1"
 )
-
-type Message struct {
-	Content string `json:"content"`
-	Role    string `json:"role"`
-	Thought string `json:"thought"`
-}
 
 func ContextHandler(sessions *state.Sessions) http.Handler {
 	return http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
@@ -28,16 +23,7 @@ func ContextHandler(sessions *state.Sessions) http.Handler {
 			return
 		}
 
-		var context []Message
-		for msg := range session.Contexts(0) {
-			context = append(context, Message{
-				Content: msg.Content(),
-				Role:    msg.Role(),
-				Thought: msg.Thought(),
-			})
-		}
-
-		b, err := json.Marshal(context)
+		b, err := json.Marshal(session.Messages())
 		if err != nil {
 			R500(rw, err)
 			return
@@ -48,10 +34,6 @@ func ContextHandler(sessions *state.Sessions) http.Handler {
 }
 
 func ContextAppendHandler(sessions *state.Sessions) http.Handler {
-	type requestBody struct {
-		Message string `json:"message"`
-	}
-
 	return http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
 		name := req.PathValue("session")
 		if name == "" {
@@ -66,18 +48,18 @@ func ContextAppendHandler(sessions *state.Sessions) http.Handler {
 			return
 		}
 
-		var body requestBody
+		body := v1.DefaultMessage()
 		if err := json.Unmarshal(b, &body); err != nil {
 			R500(rw, err)
 			return
 		}
 
-		if body.Message == "" {
-			R400(rw, requiredError("message"))
+		if body.Content == "" {
+			R400(rw, v1.RequiredError("message"))
 			return
 		}
 
-		session.Push(state.StringMsg(body.Message))
+		session.Push(body)
 		rw.WriteHeader(http.StatusCreated)
 	})
 }

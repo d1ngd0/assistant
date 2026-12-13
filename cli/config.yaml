@@ -1,0 +1,8 @@
+# context holds the location that we reach out to by default
+context:
+  # model defines the default model that we will use
+  model: ollama
+  # endpoint specifies where our assistant is
+  endpoint: http://localhost:8080
+
+

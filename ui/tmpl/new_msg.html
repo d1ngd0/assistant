@@ -3,7 +3,7 @@
     hx-ext="ws"
     ws-connect="/session/{{ .Session }}/context/{{ .Index }}"
     id="msg_{{ .Index }}"
-    class="text-start border rounded-1 {{ if eq .Msg.Role "assistant" }}bg-light border-info{{ else }}border-success{{ end }}"
+    class="text-start border p-2 rounded-1 {{ if eq .Msg.Role "assistant" }}ms-5 bg-light border-info{{ else }}me-5 border-success{{ end }}"
   >
     {{ .Msg.Content | md2html }}
   </div>

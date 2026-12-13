@@ -7,6 +7,7 @@ import (
 	"net/url"
 
 	"github.com/d1ngd0/assistant/state"
+	v1 "github.com/d1ngd0/assistant/types/v1"
 	"github.com/ollama/ollama/api"
 )
 
@@ -43,13 +44,13 @@ func NewOllamaModel(client *http.Client, config Config) (*Model, error) {
 }
 
 // Send implements [state.Model].
-func (o *Model) Send(ctx context.Context, msgs []state.Message, stream bool, sync state.ResponseSync) error {
+func (o *Model) Send(ctx context.Context, msgs []v1.Message, stream bool, sync state.ResponseSync) error {
 	var messages []api.Message
 	for x := range msgs {
 		messages = append(messages, api.Message{
-			Role:     msgs[x].Role(),
-			Content:  msgs[x].Content(),
-			Thinking: msgs[x].Thought(),
+			Role:     msgs[x].Role,
+			Content:  msgs[x].Content,
+			Thinking: msgs[x].Thought,
 		})
 	}
 
@@ -59,7 +60,11 @@ func (o *Model) Send(ctx context.Context, msgs []state.Message, stream bool, syn
 		Stream:   new(stream),
 		Think:    &api.ThinkValue{Value: o.think},
 	}, func(resp api.ChatResponse) error {
-		return sync(Message{resp.Message}, resp.Done)
+		return sync(v1.Message{
+			Content: resp.Message.Content,
+			Role:    resp.Message.Role,
+			Thought: resp.Message.Thinking,
+		}, resp.Done)
 	})
 }
 

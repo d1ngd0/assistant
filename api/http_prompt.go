@@ -8,30 +8,8 @@ import (
 	"uuid"
 
 	"github.com/d1ngd0/assistant/state"
+	v1 "github.com/d1ngd0/assistant/types/v1"
 )
-
-// Prompt is the payload the prompt handler takes.
-type Prompt struct {
-	Session string `json:"session"`
-	Model   string `json:"model"`
-	Message string `json:"message"`
-}
-
-func (p *Prompt) Validate() error {
-	if p.Session == "" {
-		return requiredError("session")
-	}
-
-	if p.Model == "" {
-		return requiredError("model")
-	}
-
-	if p.Message == "" {
-		return requiredError("message")
-	}
-
-	return nil
-}
 
 // PromptHandler takes a [Prompt] payload as a json body
 // URI: /prompt
@@ -44,7 +22,7 @@ func PromptHandler(sessions *state.Sessions, models *state.ModelRegistery) http.
 			return
 		}
 
-		var prompt Prompt
+		prompt := v1.DefaultPrompt()
 		if err := json.Unmarshal(b, &prompt); err != nil {
 			R500(w, err)
 			return
@@ -67,8 +45,8 @@ func PromptHandler(sessions *state.Sessions, models *state.ModelRegistery) http.
 			return
 		}
 
-		session.Push(state.StringMsg(prompt.Message))
-		err = model.Send(req.Context(), session.Messages(), false, session.Sync(uuid.New().String()))
+		session.Push(prompt.Message)
+		err = model.Send(req.Context(), session.Messages(), true, session.Sync(uuid.New().String()))
 		if err != nil {
 			R500(w, err)
 			return

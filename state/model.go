@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sync"
 
+	v1 "github.com/d1ngd0/assistant/types/v1"
 	"github.com/spf13/viper"
 )
 
@@ -85,7 +86,7 @@ func (mr *ModelRegistery) Get(name string) (Model, error) {
 // ResponseSync is called for every message sent back from the server. It is also called with
 // a boolean specifying if this is the last message for a response, or if there are more
 // to come. If the model is not streaming it will always state finished is true.
-type ResponseSync func(msg Message, finished bool) error
+type ResponseSync func(msg v1.Message, finished bool) error
 
 // Model is the interface any implementation of model must
 // implement to work with the assistent
@@ -94,13 +95,13 @@ type Model interface {
 	// being the most recent message to preserve historical context. Finally the
 	// sync is a callback function used to write the response. Send can return as
 	// soon as the request has begun.
-	Send(ctx context.Context, msgs []Message, stream bool, sync ResponseSync) error
+	Send(ctx context.Context, msgs []v1.Message, stream bool, sync ResponseSync) error
 }
 
 // ModelFn is a [Model] interface that is just the function.
-type ModelFn func(ctx context.Context, msgs []Message, stream bool, sync ResponseSync) error
+type ModelFn func(ctx context.Context, msgs []v1.Message, stream bool, sync ResponseSync) error
 
 // Send implements [Model] for [ModelFn]
-func (mf ModelFn) Send(ctx context.Context, msgs []Message, stream bool, sync ResponseSync) error {
+func (mf ModelFn) Send(ctx context.Context, msgs []v1.Message, stream bool, sync ResponseSync) error {
 	return mf(ctx, msgs, stream, sync)
 }

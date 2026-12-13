@@ -5,7 +5,18 @@ test:
 # build first runs the tests, and then builds the binary.
 build: test
     mkdir -p out/
-    go build -o out/assistant ./bin
+    go build -o out/humain ./bin
+
+client:
+    mkdir -p out/
+    cd cli && go build -o ../out/hum .
+
+install: build client
+    mkdir -p ~/.config/hum
+    cp ./cli/config.yaml ~/.config/hum/config.yaml
+    sudo cp ./out/humain /usr/local/bin/humain
+    sudo cp ./out/hum /usr/local/bin/hum
+    
 
 # run will build and run the application
 # Source - https://stackoverflow.com/a/34672970
@@ -13,7 +24,6 @@ build: test
 # Retrieved 2026-10-19, License - CC BY-SA 3.0
 run:
     #!/bin/sh
-    set -e
 
     sigint_handler()
     {
@@ -25,7 +35,7 @@ run:
 
     while true; do
       just build
-      ./out/assistant &
+      ./out/humain &
       PID=$!
       inotifywait -e modify -e move -e create -e delete -e attrib -r `pwd`
       kill $PID

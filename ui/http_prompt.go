@@ -5,12 +5,12 @@ import (
 	"uuid"
 
 	"github.com/d1ngd0/assistant/state"
+	v1 "github.com/d1ngd0/assistant/types/v1"
 )
 
 func ServePrompt(models *state.ModelRegistery, sessions *state.Sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		input := req.FormValue("prompt")
-		Log.Printf("recieved prompt %s", input)
 
 		session := sessions.Fetch(req.FormValue("session"))
 		model, err := models.Get(req.FormValue("model"))
@@ -19,7 +19,7 @@ func ServePrompt(models *state.ModelRegistery, sessions *state.Sessions) http.Ha
 			return
 		}
 
-		session.Push(state.StringMsg(input))
+		session.Push(v1.StringMsg(input))
 		err = model.Send(req.Context(), session.Messages(), true, session.Sync(uuid.New().String()))
 		if err != nil {
 			R500(w, req, err)

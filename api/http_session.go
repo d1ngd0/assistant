@@ -1,11 +1,12 @@
 package api
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"io"
 	"net/http"
 
 	"github.com/d1ngd0/assistant/state"
+	v1 "github.com/d1ngd0/assistant/types/v1"
 )
 
 func SessionsHandler(sessions *state.Sessions) http.Handler {
@@ -27,22 +28,9 @@ func SessionsHandler(sessions *state.Sessions) http.Handler {
 	})
 }
 
-type SessionPayload struct {
-	Name    string    `json:"name"`
-	Context []Message `json:"context"`
-}
-
-func (sp *SessionPayload) Validate() error {
-	if sp.Name == "" {
-		return requiredError("name")
-	}
-
-	return nil
-}
-
 func ExportSessionHandler(sessions *state.Sessions) http.Handler {
 	return http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-		var payload SessionPayload
+		var payload v1.Session
 		payload.Name = req.PathValue("session")
 		if payload.Name == "" {
 			R404(rw)
@@ -54,14 +42,7 @@ func ExportSessionHandler(sessions *state.Sessions) http.Handler {
 			R404(rw)
 			return
 		}
-
-		for msg := range session.Contexts(0) {
-			payload.Context = append(payload.Context, Message{
-				Content: msg.Content(),
-				Role:    msg.Role(),
-				Thought: msg.Thought(),
-			})
-		}
+		payload.Context = session.Messages()
 
 		b, err := json.Marshal(payload)
 		if err != nil {
@@ -81,18 +62,14 @@ func ImportSessionHandler(sessions *state.Sessions) http.Handler {
 			return
 		}
 
-		var payload SessionPayload
+		var payload v1.Session
 		if err := json.Unmarshal(b, &payload); err != nil {
 			R500(rw, err)
 			return
 		}
 
 		session := sessions.Fetch(payload.Name)
-		var context []state.Message
-		for _, msg := range payload.Context {
-			context = append(context, state.NewMsg(msg.Role, msg.Content, msg.Thought))
-		}
-		session.Reset(context...)
+		session.Reset(payload.Context...)
 		rw.WriteHeader(http.StatusNoContent)
 	})
 }

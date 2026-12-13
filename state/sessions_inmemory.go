@@ -4,6 +4,8 @@ import (
 	"iter"
 	"slices"
 	"sync"
+
+	v1 "github.com/d1ngd0/assistant/types/v1"
 )
 
 type Sessions struct {
@@ -85,39 +87,40 @@ type Session struct {
 	Name    string
 	event   chan struct{}
 	lock    sync.RWMutex
-	context []Msg
+	context []v1.Message
 	// TODO: We should make another type that allows tracking a TTL
 	// for this. Then we don't leave stale messages in here.
-	active map[string]*Msg
+	active map[string]*v1.Message
 }
 
 func newSession(name string) *Session {
 	s := &Session{
 		Name:   name,
 		event:  make(chan struct{}),
-		active: make(map[string]*Msg),
+		active: make(map[string]*v1.Message),
 	}
 	return s
 }
 
-// Messages returns the contexts as [Message] interfaces
-func (s *Session) Messages() []Message {
+// Messages returns a copy of all the contexts
+// context options
+func (s *Session) Messages() []v1.Message {
 	s.lock.RLock()
 	defer s.lock.RUnlock()
 
-	msgs := make([]Message, len(s.context))
-	for x := range s.context {
-		msgs[x] = &s.context[x]
-	}
+	// make a copy of all the data
+	msgs := make([]v1.Message, len(s.context))
+	copy(msgs, s.context)
+
 	return msgs
 }
 
 // Push places the latest message into the context
-func (s *Session) Push(msg Message) {
+func (s *Session) Push(msg v1.Message) {
 	_ = s.push(msg, true)
 }
 
-func (s *Session) push(msg Message, lock bool) *Msg {
+func (s *Session) push(msg v1.Message, lock bool) *v1.Message {
 	if lock {
 		s.lock.Lock()
 		defer s.lock.Unlock()
@@ -125,12 +128,12 @@ func (s *Session) push(msg Message, lock bool) *Msg {
 
 	close(s.event)
 	s.event = make(chan struct{})
-	s.context = append(s.context, MessageToMsg(msg))
+	s.context = append(s.context, msg)
 
 	return &s.context[len(s.context)-1]
 }
 
-func (s *Session) append(msgID string, msg Message, lock bool) *Msg {
+func (s *Session) append(msgID string, msg v1.Message, lock bool) *v1.Message {
 	if lock {
 		s.lock.Lock()
 		defer s.lock.Unlock()
@@ -145,10 +148,10 @@ func (s *Session) append(msgID string, msg Message, lock bool) *Msg {
 	s.event = make(chan struct{})
 
 	switch {
-	case msg.Content() != "":
-		active.content = active.content + msg.Content()
-	case msg.Thought() != "":
-		active.thought = active.thought + msg.Thought()
+	case msg.Content != "":
+		active.Content = active.Content + msg.Content
+	case msg.Thought != "":
+		active.Thought = active.Thought + msg.Thought
 	}
 
 	return active
@@ -157,7 +160,7 @@ func (s *Session) append(msgID string, msg Message, lock bool) *Msg {
 // Sync is a [ResponseSync] implementation that is used to store the response
 // in the context.
 func (s *Session) Sync(msgID string) ResponseSync {
-	return func(msg Message, finished bool) error {
+	return func(msg v1.Message, finished bool) error {
 		s.lock.Lock()
 		defer s.lock.Unlock()
 
@@ -176,9 +179,9 @@ func (s *Session) Sync(msgID string) ResponseSync {
 }
 
 // Contexts returns an iterator which locks the session context until it is exhausted
-func (s *Session) Contexts(from int) iter.Seq2[*Msg, int] {
+func (s *Session) Contexts(from int) iter.Seq2[*v1.Message, int] {
 	s.lock.RLock()
-	return func(yield func(msg *Msg, index int) bool) {
+	return func(yield func(msg *v1.Message, index int) bool) {
 		defer s.lock.RUnlock()
 
 		for x := from; x < len(s.context); x++ {
@@ -192,7 +195,7 @@ func (s *Session) Contexts(from int) iter.Seq2[*Msg, int] {
 // ActiveMessage returns a message at the given index if it is currently
 // active. If not active, or the message doesn't exist, an empty Msg and
 // false is returned.
-func (s *Session) ActiveMessage(index int) (Msg, bool) {
+func (s *Session) ActiveMessage(index int) (v1.Message, bool) {
 	s.lock.RLock()
 	defer s.lock.RUnlock()
 
@@ -203,12 +206,12 @@ func (s *Session) ActiveMessage(index int) (Msg, bool) {
 		}
 	}
 
-	return Msg{}, false
+	return v1.Message{}, false
 }
 
 // message returns a pointer to the message at the given index,
 // if there is no message nil is returned
-func (s *Session) message(index int, lock bool) *Msg {
+func (s *Session) message(index int, lock bool) *v1.Message {
 	if lock {
 		s.lock.RLock()
 		defer s.lock.RUnlock()
@@ -222,16 +225,14 @@ func (s *Session) message(index int, lock bool) *Msg {
 }
 
 // Clear removes all the context for the session
-func (s *Session) Reset(msgs ...Message) {
+func (s *Session) Reset(msgs ...v1.Message) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
 	close(s.event)
 	s.event = make(chan struct{})
-	s.context = make([]Msg, len(msgs))
-	for x := range msgs {
-		s.context[x] = MessageToMsg(msgs[x])
-	}
+	s.context = make([]v1.Message, len(msgs))
+	copy(s.context, msgs)
 }
 
 // return a channel which will return when the next event has occured. This calls
