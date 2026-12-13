@@ -116,8 +116,8 @@ func (oi OutputItem) Type() (string, error) {
 	return t.T, nil
 }
 
-func (oi OutputItem) ToMessage() (bool, state.Message) {
-	return false, nil
+func (oi OutputItem) ToMessage() (bool, v1.Message) {
+	return false, v1.Message{}
 }
 
 // Send implements [state.Model].
