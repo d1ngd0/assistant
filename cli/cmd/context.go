@@ -4,8 +4,15 @@ Copyright © 2026 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
+	"encoding/json/v2"
+	"os"
+
 	"github.com/d1ngd0/assistant/client"
 	"github.com/spf13/cobra"
+)
+
+var (
+	contextCmdSession string
 )
 
 // contextCmd represents the context command
@@ -20,16 +27,17 @@ This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		c, err := client.New()
-		if err != nil {
-			cobra.CheckErr(err)
-		}
+		cobra.CheckErr(err)
 
-		c.Context()
+		messages, err := c.Context(contextCmdSession)
+		cobra.CheckErr(err)
+
+		err = json.MarshalWrite(os.Stdout, messages)
+		cobra.CheckErr(err)
 	},
 }
 
 func init() {
 	rootCmd.AddCommand(contextCmd)
-
-	contextCmd.Flags().StringP("session", "s", "default", "The session you want to grab the context for")
+	contextCmd.Flags().StringVarP(&contextCmdSession, "session", "s", "default", "The session you want to grab the context for")
 }

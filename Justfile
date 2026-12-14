@@ -16,6 +16,10 @@ install: build client
     cp ./cli/config.yaml ~/.config/hum/config.yaml
     sudo cp ./out/humain /usr/local/bin/humain
     sudo cp ./out/hum /usr/local/bin/hum
+
+go-update:
+    go mod tidy && go get -u ./...
+    cd cli && go mod tidy && go get -u ./...
     
 
 # run will build and run the application

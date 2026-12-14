@@ -13,7 +13,7 @@ const ApiV1 = "/api/v1"
 // an io.Reader.
 func bodyFrom[T any](v *T) (io.Reader, error) {
 	var b bytes.Buffer
-	if err := json.UnmarshalRead(&b, v); err != nil {
+	if err := json.MarshalWrite(&b, v); err != nil {
 		return nil, err
 	}
 

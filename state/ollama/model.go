@@ -88,4 +88,3 @@ func (m Message) Thought() string {
 }
 
 var _ state.Model = (*Model)(nil)
-var _ state.Message = (*Message)(nil)

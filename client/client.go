@@ -2,7 +2,12 @@ package client
 
 import (
 	"errors"
+	"io"
 	"net/http"
+)
+
+const (
+	HeaderErrorClass = "X-Error-Class"
 )
 
 type Client struct {
@@ -13,12 +18,20 @@ type Client struct {
 	endpoint string
 }
 
-// defaultOptions specifies the options which com when you run New. These are always included
-// and can be over-written when you specify something else.
-var defaultOptions = []ConfigOption{
-	SetEndpoint("http://localhost:8080"),
-	SetHTTPClient(http.DefaultClient),
-}
+var (
+	// defaultOptions specifies the options which com when you run New. These are always included
+	// and can be over-written when you specify something else.
+	defaultOptions = []ConfigOption{
+		SetEndpoint("http://localhost:8080"),
+		SetHTTPClient(http.DefaultClient),
+	}
+)
+
+// Error Block
+var (
+	// ErrNotFound is an error returned when the requested resource is not found
+	ErrNotFound = errors.New("resource not found")
+)
 
 // New creates a new Client
 func New(opts ...ConfigOption) (*Client, error) {
@@ -68,4 +81,27 @@ func SetEndpoint(endpoint string) ConfigOption {
 		c.endpoint = endpoint
 		return nil
 	})
+}
+
+// Do returns
+func (c *Client) Do(req *http.Request) (*http.Response, error) {
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	return resp, ErrorFromResponse(resp)
+}
+
+func ErrorFromResponse(resp *http.Response) error {
+	switch resp.Header.Get(HeaderErrorClass) {
+	case "":
+		return nil
+	default:
+		b, err := io.ReadAll(resp.Body)
+		if err != nil {
+			return err
+		}
+
+		return errors.New(string(b))
+	}
 }

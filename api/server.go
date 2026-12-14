@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/d1ngd0/assistant/state"
+	v1 "github.com/d1ngd0/assistant/types/v1"
 )
 
 // tmpl creates a set of templates from the
@@ -59,24 +60,27 @@ func ErrString(msg string) ErrorResponse {
 	}
 }
 
-func errResponse(rw http.ResponseWriter, err ErrorResponse, code int) {
-	rw.WriteHeader(code)
+func errResponse[T error](rw http.ResponseWriter, err v1.Error[T]) {
+	rw.Header().Add("X-Error-Class", err.Class)
+	rw.Header().Add("Content-Type", "application/json")
+
+	rw.WriteHeader(err.Code)
 	b := must(json.Marshal(err))
 	_, _ = rw.Write(b)
 }
 
 // R404 is the 404 response for the API
 func R404(rw http.ResponseWriter) {
-	errResponse(rw, ErrString("not found"), http.StatusNotFound)
+	errResponse(rw, v1.Err(http.StatusNotFound, v1.ErrorNotFound{}))
 }
 
 // R404 is the 404 response for the API
 func R500(rw http.ResponseWriter, err error) {
-	errResponse(rw, ErrString(err.Error()), http.StatusInternalServerError)
+	errResponse(rw, v1.Err(http.StatusInternalServerError, err))
 }
 
 func R400(rw http.ResponseWriter, err error) {
-	errResponse(rw, ErrString(err.Error()), http.StatusBadRequest)
+	errResponse(rw, v1.Err(http.StatusBadRequest, err))
 }
 
 type MethodBundle struct {
